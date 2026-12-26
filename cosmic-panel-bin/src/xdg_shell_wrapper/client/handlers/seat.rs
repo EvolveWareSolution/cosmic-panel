@@ -64,7 +64,10 @@ impl SeatHandler for GlobalState {
             // capabilities as matching devices appear), we have to
             // surrender to reality and just always expose a
             // keyboard and pointer.
-            new_server_seat.add_keyboard(Default::default(), 200, 20).unwrap();
+            new_server_seat
+                .add_keyboard(Default::default(), 200, 20)
+                .unwrap()
+                .set_compositor_side_repeat(true);
             new_server_seat.add_pointer();
             new_server_seat.add_touch();
 
@@ -83,6 +86,7 @@ impl SeatHandler for GlobalState {
                     last_enter: 0,
                     last_key_press: (0, 0),
                     last_pointer_press: (0, 0),
+                    pressed_buttons: Vec::new(),
                     last_touch_down: (0, 0),
                     selection_offer: None,
                     next_dnd_offer_is_mine: false,
@@ -134,6 +138,7 @@ impl SeatHandler for GlobalState {
                     last_enter: 0,
                     last_key_press: (0, 0),
                     last_pointer_press: (0, 0),
+                    pressed_buttons: Vec::new(),
                     last_touch_down: (0, 0),
                     next_selection_offer_is_mine: false,
                     next_dnd_offer_is_mine: false,
@@ -152,7 +157,11 @@ impl SeatHandler for GlobalState {
         match capability {
             sctk::seat::Capability::Keyboard => {
                 if info.has_keyboard {
-                    sp.server.seat.add_keyboard(Default::default(), 200, 20).unwrap();
+                    sp.server
+                        .seat
+                        .add_keyboard(Default::default(), 200, 20)
+                        .unwrap()
+                        .set_compositor_side_repeat(true);
                     if let Ok(kbd) = self.client_state.seat_state.get_keyboard(qh, &seat, None) {
                         sp.client.kbd.replace(kbd);
                     }
